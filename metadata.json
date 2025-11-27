@@ -1,0 +1,7 @@
+{
+  "name": "CyberFace: Biometric Destiny",
+  "description": "A VR-styled biometric scanner that analyzes facial features to predict age, aesthetics, and generate a life algorithm quote using Gemini 2.5.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
