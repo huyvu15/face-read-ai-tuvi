@@ -184,7 +184,24 @@ const parseBody = (req: VercelRequest) => {
   return req.body ?? {};
 };
 
+// CORS headers helper
+const setCorsHeaders = (res: VercelResponse) => {
+  const allowedOrigin = process.env.CORS_ORIGIN || 'https://face-read-ai-tuvi.vercel.app';
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Max-Age', '86400'); // 24 hours
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Set CORS headers for all requests
+  setCorsHeaders(res);
+
+  // Handle preflight OPTIONS request
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ detail: 'Method Not Allowed' });
