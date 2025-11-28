@@ -37,9 +37,11 @@ const credentials = {
 
 let resolvedRegion: string | null = null;
 let s3Client: S3Client | null = null;
+let s3ClientRegion: string | null = null;
 
 const normalizeRegion = (value?: string | null) => {
-  if (!value || value === 'us-east-1') return 'us-east-1';
+  // Empty string or null means us-east-1 (default region)
+  if (!value || value === '' || value === 'us-east-1') return 'us-east-1';
   if (value === 'EU') return 'eu-west-1';
   return value;
 };
@@ -47,28 +49,40 @@ const normalizeRegion = (value?: string | null) => {
 const ensureRegion = async () => {
   if (resolvedRegion) return resolvedRegion;
   if (preferredRegion) {
-    resolvedRegion = preferredRegion;
+    resolvedRegion = normalizeRegion(preferredRegion);
     return resolvedRegion;
   }
 
-  const discoveryClient = new S3Client({
-    region: 'us-east-1',
-    credentials,
-  });
-  const result = await discoveryClient.send(
-    new GetBucketLocationCommand({ Bucket: bucket }),
-  );
-  resolvedRegion = normalizeRegion(result.LocationConstraint) || 'us-east-1';
-  return resolvedRegion;
+  try {
+    const discoveryClient = new S3Client({
+      region: 'us-east-1',
+      credentials,
+    });
+    const result = await discoveryClient.send(
+      new GetBucketLocationCommand({ Bucket: bucket }),
+    );
+    // LocationConstraint is null/empty for us-east-1, or a string for other regions
+    resolvedRegion = normalizeRegion(result.LocationConstraint) || 'us-east-1';
+    return resolvedRegion;
+  } catch (error) {
+    console.error('[S3] Failed to discover bucket region, defaulting to us-east-1:', error);
+    resolvedRegion = 'us-east-1';
+    return resolvedRegion;
+  }
 };
 
 const getS3Client = async () => {
-  if (s3Client) return s3Client;
   const region = await ensureRegion();
-  s3Client = new S3Client({
-    region,
-    credentials,
-  });
+  // Always recreate client if region changed or client doesn't exist
+  if (!s3Client || s3ClientRegion !== region) {
+    s3Client = new S3Client({
+      region,
+      credentials,
+      // Force path-style or virtual-hosted-style based on bucket name
+      forcePathStyle: false,
+    });
+    s3ClientRegion = region;
+  }
   return s3Client;
 };
 
@@ -97,14 +111,24 @@ const persistScanResult = async (base64Image: string) => {
   const client = await getS3Client();
   const region = await ensureRegion();
 
-  await client.send(
-    new PutObjectCommand({
-      Bucket: bucket,
-      Key: objectKey,
-      Body: body,
-      ContentType: 'image/jpeg',
-    }),
-  );
+  try {
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: objectKey,
+        Body: body,
+        ContentType: 'image/jpeg',
+      }),
+    );
+  } catch (error) {
+    console.error('[S3] Upload failed:', {
+      bucket,
+      region,
+      objectKey,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
 
   return { objectKey, region };
 };
