@@ -296,7 +296,7 @@ const App: React.FC = () => {
         <div className="flex flex-col items-center bg-cyan-950/40 backdrop-blur-md border border-cyan-500/30 rounded-full px-6 py-1.5 hover:bg-cyan-900/60 hover:border-cyan-400 transition-all shadow-[0_0_10px_rgba(6,182,212,0.2)]">
             <div className="flex items-center gap-2">
                 <span className="text-cyan-400 font-tech text-xs md:text-sm tracking-widest uppercase font-bold drop-shadow-[0_0_5px_rgba(6,182,212,0.8)]">
-                CREATED BY BÁCH DYON ĐẸP TRAI
+                CREATED BY ZUKIPER ĐẸP TRAI!
                 </span>
             </div>
             <span className="text-[10px] md:text-xs text-cyan-100/80 font-sans mt-0.5 group-hover:text-white group-hover:underline decoration-cyan-400 underline-offset-2 transition-all">
