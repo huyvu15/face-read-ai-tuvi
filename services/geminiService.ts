@@ -1,6 +1,4 @@
 import { BiometricAnalysis } from "../types";
-import { env } from "process";
-
 
 export interface ScanResponse {
   analysis: BiometricAnalysis;
@@ -9,19 +7,21 @@ export interface ScanResponse {
 }
 
 const resolveApiBase = () => {
+  // Ưu tiên biến môi trường (cho production override)
   const configured = import.meta.env.VITE_API_BASE?.trim();
   if (configured) return configured;
 
+  // Nếu đang dev local, dùng proxy qua Vite
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
-    const protocol = window.location.protocol || "http:";
     if (host === "localhost" || host === "127.0.0.1") {
-      return `${protocol}//${host}:5050`;
+      // Vite proxy sẽ forward /api tới backend local
+      return "";
     }
-    return `${protocol}//${host}`;
   }
 
-  return "http://localhost:5050";
+  // Production: dùng backend Vercel
+  return "https://face-read-ai-tuvi-be.vercel.app";
 };
 
 const API_BASE = resolveApiBase();
