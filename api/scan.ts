@@ -210,7 +210,7 @@ const parseBody = (req: VercelRequest) => {
 
 // CORS headers helper
 const setCorsHeaders = (res: VercelResponse) => {
-  const allowedOrigin = process.env.CORS_ORIGIN || 'https://face-read-ai-tuvi.vercel.app' || 'https://tuvi.glutisify.click';
+  const allowedOrigin = process.env.CORS_ORIGIN || 'https://tuvi.glutisify.click';
   res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
